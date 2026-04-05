@@ -1,0 +1,1600 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VP Enterprises – Chemical Supply AI</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&family=Epilogue:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #0a0f1e;
+    --navy2: #0f1729;
+    --panel: #141c2e;
+    --panel2: #1a2440;
+    --accent: #00c2ff;
+    --accent2: #0077cc;
+    --gold: #f5c518;
+    --green: #00e09e;
+    --red: #ff4d6d;
+    --text: #e8edf5;
+    --muted: #6b7a99;
+    --border: rgba(0,194,255,0.15);
+    --glow: 0 0 24px rgba(0,194,255,0.18);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Epilogue', sans-serif;
+    background: var(--navy);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  /* BG grid */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,194,255,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,194,255,0.04) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ===== NAV ===== */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: rgba(10,15,30,0.92);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 32px; height: 64px;
+  }
+  .nav-logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800; font-size: 1.2rem;
+    color: var(--accent); letter-spacing: 0.04em;
+  }
+  .nav-logo span { color: var(--text); }
+  .nav-tabs { display: flex; gap: 4px; }
+  .nav-tab {
+    padding: 8px 18px; border-radius: 8px; cursor: pointer;
+    font-size: 0.85rem; font-weight: 500; letter-spacing: 0.02em;
+    border: none; background: transparent; color: var(--muted);
+    transition: all 0.2s;
+    font-family: 'Epilogue', sans-serif;
+  }
+  .nav-tab:hover { color: var(--text); background: rgba(255,255,255,0.05); }
+  .nav-tab.active { background: rgba(0,194,255,0.12); color: var(--accent); border: 1px solid var(--border); }
+  .nav-badge {
+    background: var(--red); color: #fff; border-radius: 10px;
+    font-size: 0.7rem; padding: 1px 6px; margin-left: 6px; font-weight: 700;
+  }
+
+  /* ===== PAGES ===== */
+  .page { display: none; padding-top: 80px; min-height: 100vh; position: relative; z-index: 1; }
+  .page.active { display: block; }
+
+  /* ===== HERO ===== */
+  .hero {
+    text-align: center; padding: 80px 24px 40px;
+  }
+  .hero-tag {
+    display: inline-block; font-family: 'DM Mono', monospace;
+    font-size: 0.75rem; letter-spacing: 0.15em; color: var(--accent);
+    border: 1px solid var(--border); border-radius: 4px; padding: 4px 12px;
+    margin-bottom: 24px; text-transform: uppercase;
+  }
+  .hero h1 {
+    font-family: 'Syne', sans-serif; font-size: clamp(2rem, 5vw, 3.2rem);
+    font-weight: 800; line-height: 1.1; margin-bottom: 16px;
+  }
+  .hero h1 em { color: var(--accent); font-style: normal; }
+  .hero p { color: var(--muted); font-size: 1rem; max-width: 480px; margin: 0 auto 32px; line-height: 1.6; }
+
+  /* ===== CHAT ===== */
+  .chat-wrap {
+    max-width: 720px; margin: 0 auto; padding: 0 16px 40px;
+  }
+  .chat-box {
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: 16px; overflow: hidden; box-shadow: var(--glow);
+  }
+  .chat-header {
+    background: var(--panel2); padding: 14px 20px;
+    display: flex; align-items: center; gap: 10px;
+    border-bottom: 1px solid var(--border);
+  }
+  .ai-dot {
+    width: 10px; height: 10px; border-radius: 50%;
+    background: var(--green); box-shadow: 0 0 8px var(--green);
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+  .chat-header-text { font-size: 0.85rem; font-weight: 600; }
+  .chat-header-sub { font-size: 0.75rem; color: var(--muted); margin-left: auto; font-family: 'DM Mono', monospace; }
+
+  .chat-messages {
+    height: 420px; overflow-y: auto; padding: 20px;
+    display: flex; flex-direction: column; gap: 14px;
+    scroll-behavior: smooth;
+  }
+  .chat-messages::-webkit-scrollbar { width: 4px; }
+  .chat-messages::-webkit-scrollbar-track { background: transparent; }
+  .chat-messages::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+  .msg { display: flex; gap: 10px; animation: msgIn 0.3s ease; }
+  @keyframes msgIn { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+  .msg.user { flex-direction: row-reverse; }
+  .msg-avatar {
+    width: 32px; height: 32px; border-radius: 50%; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.75rem; font-weight: 700;
+  }
+  .msg.bot .msg-avatar { background: linear-gradient(135deg, var(--accent2), var(--accent)); color: #fff; }
+  .msg.user .msg-avatar { background: linear-gradient(135deg, #7c3aed, #a855f7); color: #fff; }
+  .msg-bubble {
+    max-width: 78%; padding: 10px 14px; border-radius: 12px; font-size: 0.88rem; line-height: 1.55;
+  }
+  .msg.bot .msg-bubble {
+    background: var(--panel2); border: 1px solid var(--border); border-top-left-radius: 4px;
+    color: var(--text);
+  }
+  .msg.user .msg-bubble {
+    background: linear-gradient(135deg, var(--accent2), var(--accent));
+    color: #fff; border-top-right-radius: 4px;
+  }
+  .msg-bubble strong { color: var(--accent); font-weight: 600; }
+  .msg.user .msg-bubble strong { color: #fff; }
+
+  .typing-indicator { display: flex; gap: 4px; align-items: center; padding: 4px 0; }
+  .typing-indicator span {
+    width: 6px; height: 6px; border-radius: 50%; background: var(--muted);
+    animation: bounce 1.2s infinite;
+  }
+  .typing-indicator span:nth-child(2) { animation-delay: 0.2s; }
+  .typing-indicator span:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes bounce { 0%,60%,100%{transform:translateY(0)} 30%{transform:translateY(-5px)} }
+
+  .chat-input-area {
+    padding: 14px 16px; border-top: 1px solid var(--border);
+    display: flex; gap: 10px; align-items: flex-end;
+    background: var(--panel2);
+  }
+  .chat-input {
+    flex: 1; background: var(--panel); border: 1px solid var(--border);
+    border-radius: 10px; padding: 10px 14px; color: var(--text);
+    font-family: 'Epilogue', sans-serif; font-size: 0.88rem;
+    resize: none; outline: none; line-height: 1.5; min-height: 42px; max-height: 100px;
+    transition: border-color 0.2s;
+  }
+  .chat-input:focus { border-color: rgba(0,194,255,0.5); }
+  .chat-input::placeholder { color: var(--muted); }
+  .send-btn {
+    width: 42px; height: 42px; border-radius: 10px; border: none; cursor: pointer;
+    background: linear-gradient(135deg, var(--accent2), var(--accent));
+    color: #fff; font-size: 1rem; display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; transition: opacity 0.2s, transform 0.1s;
+  }
+  .send-btn:hover { opacity: 0.85; }
+  .send-btn:active { transform: scale(0.95); }
+
+  .quick-chips {
+    padding: 10px 16px 0; display: flex; flex-wrap: wrap; gap: 6px;
+    background: var(--panel2);
+  }
+  .chip {
+    padding: 5px 12px; border-radius: 20px; font-size: 0.78rem; cursor: pointer;
+    border: 1px solid var(--border); color: var(--muted); background: var(--panel);
+    transition: all 0.18s; font-family: 'DM Mono', monospace;
+  }
+  .chip:hover { border-color: var(--accent); color: var(--accent); background: rgba(0,194,255,0.07); }
+
+  /* ===== DASHBOARD ===== */
+  #dashPage { padding: 80px 0 40px; }
+  .dash-login {
+    max-width: 400px; margin: 80px auto; padding: 0 16px;
+  }
+  .dash-login h2 {
+    font-family: 'Syne', sans-serif; font-size: 1.6rem; font-weight: 800;
+    margin-bottom: 6px; text-align: center;
+  }
+  .dash-login p { color: var(--muted); text-align: center; font-size: 0.88rem; margin-bottom: 28px; }
+  .login-card {
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: 16px; padding: 28px; box-shadow: var(--glow);
+  }
+  .form-group { margin-bottom: 16px; }
+  .form-group label { display: block; font-size: 0.78rem; color: var(--muted); margin-bottom: 6px; font-family: 'DM Mono', monospace; letter-spacing: 0.06em; text-transform: uppercase; }
+  .form-group input, .form-group select, .form-group textarea {
+    width: 100%; background: var(--panel2); border: 1px solid var(--border);
+    border-radius: 8px; padding: 10px 13px; color: var(--text);
+    font-family: 'Epilogue', sans-serif; font-size: 0.88rem; outline: none;
+    transition: border-color 0.2s;
+  }
+  .form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color: rgba(0,194,255,0.5); }
+  .form-group textarea { resize: vertical; min-height: 70px; }
+  .btn-primary {
+    width: 100%; padding: 12px; border-radius: 10px; border: none; cursor: pointer;
+    background: linear-gradient(135deg, var(--accent2), var(--accent));
+    color: #fff; font-family: 'Syne', sans-serif; font-weight: 700; font-size: 0.95rem;
+    letter-spacing: 0.04em; transition: opacity 0.2s; margin-top: 4px;
+  }
+  .btn-primary:hover { opacity: 0.85; }
+  .error-msg { background: rgba(255,77,109,0.12); border: 1px solid rgba(255,77,109,0.3); color: var(--red); border-radius: 8px; padding: 8px 12px; font-size: 0.82rem; margin-bottom: 14px; display: none; }
+
+  /* dashboard content */
+  .dash-content { padding: 24px 32px; max-width: 1200px; margin: 0 auto; }
+  .dash-topbar {
+    display: flex; align-items: center; justify-content: space-between; margin-bottom: 28px;
+  }
+  .dash-topbar h2 { font-family: 'Syne', sans-serif; font-size: 1.5rem; font-weight: 800; }
+  .logout-btn {
+    padding: 8px 16px; border-radius: 8px; border: 1px solid var(--border);
+    background: transparent; color: var(--muted); cursor: pointer;
+    font-family: 'Epilogue', sans-serif; font-size: 0.82rem; transition: all 0.2s;
+  }
+  .logout-btn:hover { border-color: var(--red); color: var(--red); }
+
+  /* stats */
+  .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; margin-bottom: 28px; }
+  .stat-card {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 18px 20px;
+    transition: border-color 0.2s;
+  }
+  .stat-card:hover { border-color: var(--accent); }
+  .stat-label { font-size: 0.75rem; color: var(--muted); font-family: 'DM Mono', monospace; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 8px; }
+  .stat-value { font-family: 'Syne', sans-serif; font-size: 1.8rem; font-weight: 800; color: var(--accent); }
+  .stat-sub { font-size: 0.75rem; color: var(--muted); margin-top: 4px; }
+
+  /* tabs */
+  .dash-tabs { display: flex; gap: 6px; margin-bottom: 20px; border-bottom: 1px solid var(--border); padding-bottom: 0; }
+  .dash-tab {
+    padding: 8px 18px; cursor: pointer; font-size: 0.85rem; font-weight: 500;
+    color: var(--muted); border: none; background: transparent; font-family: 'Epilogue', sans-serif;
+    border-bottom: 2px solid transparent; margin-bottom: -1px; transition: all 0.2s;
+  }
+  .dash-tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+  .dash-tab:hover:not(.active) { color: var(--text); }
+
+  /* inquiry table */
+  .table-wrap { overflow-x: auto; border-radius: 12px; border: 1px solid var(--border); }
+  table { width: 100%; border-collapse: collapse; font-size: 0.83rem; }
+  thead th {
+    padding: 12px 16px; text-align: left; background: var(--panel2);
+    color: var(--muted); font-family: 'DM Mono', monospace; font-size: 0.75rem;
+    text-transform: uppercase; letter-spacing: 0.07em; white-space: nowrap;
+    font-weight: 500;
+  }
+  tbody tr { border-top: 1px solid var(--border); transition: background 0.15s; }
+  tbody tr:hover { background: rgba(0,194,255,0.04); }
+  tbody td { padding: 12px 16px; vertical-align: top; color: var(--text); }
+  .badge {
+    display: inline-block; padding: 3px 9px; border-radius: 20px; font-size: 0.72rem;
+    font-weight: 600; font-family: 'DM Mono', monospace; letter-spacing: 0.04em;
+  }
+  .badge-new { background: rgba(245,197,24,0.15); color: var(--gold); border: 1px solid rgba(245,197,24,0.3); }
+  .badge-quoted { background: rgba(0,194,255,0.1); color: var(--accent); border: 1px solid rgba(0,194,255,0.25); }
+  .badge-closed { background: rgba(0,224,158,0.1); color: var(--green); border: 1px solid rgba(0,224,158,0.25); }
+  .action-btn {
+    padding: 5px 12px; border-radius: 6px; border: 1px solid var(--border);
+    background: transparent; color: var(--accent); cursor: pointer; font-size: 0.78rem;
+    font-family: 'Epilogue', sans-serif; transition: all 0.18s; margin-right: 4px;
+  }
+  .action-btn:hover { background: rgba(0,194,255,0.1); border-color: var(--accent); }
+  .action-btn.del { color: var(--red); border-color: rgba(255,77,109,0.3); }
+  .action-btn.del:hover { background: rgba(255,77,109,0.1); border-color: var(--red); }
+
+  /* modal */
+  .modal-overlay {
+    display: none; position: fixed; inset: 0; z-index: 200;
+    background: rgba(0,0,0,0.7); backdrop-filter: blur(6px);
+    align-items: center; justify-content: center; padding: 20px;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 16px;
+    width: 100%; max-width: 560px; max-height: 85vh; overflow-y: auto;
+    animation: modalIn 0.25s ease; box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+  }
+  @keyframes modalIn { from{opacity:0;transform:scale(0.96) translateY(8px)} to{opacity:1;transform:scale(1) translateY(0)} }
+  .modal-header {
+    padding: 20px 24px 16px; display: flex; align-items: center; justify-content: space-between;
+    border-bottom: 1px solid var(--border);
+  }
+  .modal-header h3 { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 1.1rem; }
+  .modal-close {
+    width: 28px; height: 28px; border-radius: 6px; border: 1px solid var(--border);
+    background: transparent; color: var(--muted); cursor: pointer; font-size: 1rem;
+    display: flex; align-items: center; justify-content: center; transition: all 0.15s;
+  }
+  .modal-close:hover { border-color: var(--red); color: var(--red); }
+  .modal-body { padding: 20px 24px; }
+  .modal-footer { padding: 16px 24px; border-top: 1px solid var(--border); display: flex; gap: 10px; justify-content: flex-end; }
+  .btn-secondary {
+    padding: 9px 18px; border-radius: 8px; border: 1px solid var(--border);
+    background: transparent; color: var(--text); cursor: pointer; font-family: 'Epilogue', sans-serif; font-size: 0.85rem;
+    transition: all 0.18s;
+  }
+  .btn-secondary:hover { border-color: var(--accent); color: var(--accent); }
+  .btn-success {
+    padding: 9px 18px; border-radius: 8px; border: none;
+    background: linear-gradient(135deg, #009e6f, var(--green)); color: #fff;
+    cursor: pointer; font-family: 'Syne', sans-serif; font-weight: 600; font-size: 0.85rem;
+    transition: opacity 0.18s;
+  }
+  .btn-success:hover { opacity: 0.85; }
+  .btn-danger {
+    padding: 9px 18px; border-radius: 8px; border: none;
+    background: linear-gradient(135deg, #cc1f3e, var(--red)); color: #fff;
+    cursor: pointer; font-family: 'Syne', sans-serif; font-weight: 600; font-size: 0.85rem;
+  }
+
+  /* detail rows */
+  .detail-row { display: flex; gap: 12px; margin-bottom: 10px; flex-wrap: wrap; }
+  .detail-item { flex: 1; min-width: 160px; }
+  .detail-item label { font-size: 0.72rem; color: var(--muted); font-family: 'DM Mono', monospace; text-transform: uppercase; letter-spacing: 0.07em; display: block; margin-bottom: 3px; }
+  .detail-item span { font-size: 0.88rem; color: var(--text); }
+
+  /* quotation form */
+  .quote-items { margin-bottom: 14px; }
+  .quote-item { display: grid; grid-template-columns: 1fr auto auto auto; gap: 8px; align-items: end; margin-bottom: 8px; }
+  .quote-item input { background: var(--panel2); border: 1px solid var(--border); border-radius: 6px; padding: 7px 10px; color: var(--text); font-family: 'Epilogue', sans-serif; font-size: 0.83rem; outline: none; }
+  .quote-item input:focus { border-color: rgba(0,194,255,0.5); }
+  .remove-item { width: 28px; height: 30px; border-radius: 6px; border: 1px solid rgba(255,77,109,0.3); background: transparent; color: var(--red); cursor: pointer; font-size: 0.9rem; }
+  .add-item-btn { display: flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 7px; border: 1px dashed var(--border); background: transparent; color: var(--muted); cursor: pointer; font-size: 0.82rem; font-family: 'Epilogue', sans-serif; transition: all 0.18s; }
+  .add-item-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .quote-total { text-align: right; font-family: 'Syne', sans-serif; font-weight: 700; font-size: 1.1rem; color: var(--accent); padding: 8px 0; border-top: 1px solid var(--border); margin-top: 8px; }
+
+  /* empty state */
+  .empty-state { text-align: center; padding: 60px 20px; color: var(--muted); }
+  .empty-state .icon { font-size: 3rem; margin-bottom: 12px; opacity: 0.4; }
+  .empty-state p { font-size: 0.9rem; }
+
+  /* filter bar */
+  .filter-bar { display: flex; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; }
+  .filter-bar input {
+    flex: 1; min-width: 180px; background: var(--panel); border: 1px solid var(--border);
+    border-radius: 8px; padding: 8px 12px; color: var(--text); font-family: 'Epilogue', sans-serif;
+    font-size: 0.85rem; outline: none;
+  }
+  .filter-bar input:focus { border-color: rgba(0,194,255,0.4); }
+  .filter-bar select {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 8px;
+    padding: 8px 12px; color: var(--text); font-family: 'Epilogue', sans-serif; font-size: 0.85rem;
+    outline: none; cursor: pointer;
+  }
+  .export-btn {
+    padding: 8px 16px; border-radius: 8px; border: 1px solid var(--border);
+    background: transparent; color: var(--muted); cursor: pointer; font-size: 0.82rem;
+    font-family: 'Epilogue', sans-serif; transition: all 0.2s; white-space: nowrap;
+  }
+  .export-btn:hover { border-color: var(--green); color: var(--green); }
+
+  /* notification toast */
+  .toast {
+    position: fixed; bottom: 28px; right: 28px; z-index: 300;
+    background: var(--panel2); border: 1px solid var(--border); border-radius: 10px;
+    padding: 12px 18px; display: flex; gap: 10px; align-items: center;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.4); font-size: 0.85rem;
+    animation: toastIn 0.3s ease; max-width: 320px;
+    display: none;
+  }
+  @keyframes toastIn { from{opacity:0;transform:translateY(12px)} to{opacity:1;transform:translateY(0)} }
+  .toast.show { display: flex; }
+  .toast-icon { font-size: 1.1rem; }
+
+  /* Products page */
+  .products-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
+  .product-card {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 18px;
+    transition: border-color 0.2s, transform 0.2s;
+  }
+  .product-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .product-name { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 0.95rem; margin-bottom: 6px; }
+  .product-cas { font-family: 'DM Mono', monospace; font-size: 0.72rem; color: var(--muted); margin-bottom: 10px; }
+  .product-price { color: var(--gold); font-weight: 600; font-size: 0.88rem; }
+  .product-stock { font-size: 0.78rem; color: var(--muted); margin-top: 4px; }
+  .in-stock { color: var(--green); }
+
+  /* section label */
+  .section-label {
+    font-family: 'DM Mono', monospace; font-size: 0.72rem; letter-spacing: 0.1em;
+    text-transform: uppercase; color: var(--muted); margin-bottom: 6px;
+  }
+
+  /* ===== WHATSAPP ===== */
+  .wa-green { color: #25D366; }
+  .wa-fab {
+    position: fixed; bottom: 28px; left: 28px; z-index: 150;
+    width: 54px; height: 54px; border-radius: 50%;
+    background: linear-gradient(135deg, #128C7E, #25D366);
+    border: none; cursor: pointer; display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 4px 20px rgba(37,211,102,0.4);
+    transition: transform 0.2s, box-shadow 0.2s;
+    font-size: 1.5rem;
+  }
+  .wa-fab:hover { transform: scale(1.1); box-shadow: 0 6px 28px rgba(37,211,102,0.55); }
+  .wa-fab-label {
+    position: fixed; bottom: 36px; left: 90px; z-index: 150;
+    background: var(--panel); border: 1px solid var(--border); border-radius: 20px;
+    padding: 5px 14px; font-size: 0.78rem; color: var(--text); white-space: nowrap;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.3); pointer-events: none;
+    opacity: 0; transition: opacity 0.2s;
+  }
+  .wa-fab:hover + .wa-fab-label { opacity: 1; }
+
+  .wa-btn {
+    display: inline-flex; align-items: center; gap: 7px;
+    padding: 8px 16px; border-radius: 8px; border: 1px solid rgba(37,211,102,0.35);
+    background: rgba(37,211,102,0.08); color: #25D366; cursor: pointer;
+    font-family: 'Epilogue', sans-serif; font-size: 0.82rem; font-weight: 600;
+    transition: all 0.18s; white-space: nowrap;
+  }
+  .wa-btn:hover { background: rgba(37,211,102,0.18); border-color: #25D366; }
+  .wa-btn svg { width: 16px; height: 16px; fill: #25D366; flex-shrink: 0; }
+
+  .wa-setup-banner {
+    background: rgba(37,211,102,0.07); border: 1px solid rgba(37,211,102,0.2);
+    border-radius: 10px; padding: 12px 16px; margin-bottom: 20px;
+    display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+  }
+  .wa-setup-banner span { font-size: 0.85rem; color: var(--muted); flex: 1; min-width: 200px; }
+  .wa-setup-banner strong { color: #25D366; }
+
+  .wa-number-display {
+    font-family: 'DM Mono', monospace; font-size: 0.82rem; color: #25D366;
+    background: rgba(37,211,102,0.1); border: 1px solid rgba(37,211,102,0.2);
+    border-radius: 6px; padding: 3px 10px; display: inline-block;
+  }
+
+  /* settings tab */
+  .settings-section { margin-bottom: 28px; }
+  .settings-section h4 {
+    font-family: 'Syne', sans-serif; font-weight: 700; font-size: 0.95rem;
+    margin-bottom: 14px; display: flex; align-items: center; gap: 8px;
+  }
+  .settings-card {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 20px;
+  }
+  .toggle-row {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 10px 0; border-bottom: 1px solid var(--border);
+  }
+  .toggle-row:last-child { border-bottom: none; padding-bottom: 0; }
+  .toggle-label { font-size: 0.88rem; }
+  .toggle-sub { font-size: 0.76rem; color: var(--muted); margin-top: 2px; }
+  .toggle {
+    position: relative; width: 42px; height: 22px;
+    background: var(--panel2); border-radius: 11px; cursor: pointer;
+    border: 1px solid var(--border); transition: background 0.2s;
+    flex-shrink: 0;
+  }
+  .toggle.on { background: #25D366; border-color: #25D366; }
+  .toggle::after {
+    content: ''; position: absolute; top: 2px; left: 2px;
+    width: 16px; height: 16px; border-radius: 50%; background: #fff;
+    transition: transform 0.2s; box-shadow: 0 1px 4px rgba(0,0,0,0.3);
+  }
+  .toggle.on::after { transform: translateX(20px); }
+
+  /* scrollbar */
+  ::-webkit-scrollbar { width: 5px; height: 5px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--panel2); border-radius: 3px; }
+
+  @media(max-width:600px) {
+    nav { padding: 0 14px; }
+    .nav-tab { padding: 6px 10px; font-size: 0.78rem; }
+    .dash-content { padding: 16px; }
+    .stat-value { font-size: 1.4rem; }
+    .quote-item { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo">VP<span> Enterprises</span></div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="showPage('chatPage',this)">💬 Inquiry AI</button>
+    <button class="nav-tab" onclick="showPage('dashPage',this)">📊 Dashboard <span class="nav-badge" id="inqBadge">0</span></button>
+    <button class="nav-tab" onclick="showPage('settingsPage',this)">⚙️ Settings</button>
+  </div>
+</nav>
+
+<!-- ===== CHAT PAGE ===== -->
+<div id="chatPage" class="page active">
+  <div class="hero">
+    <div class="hero-tag">⚗️ VP Enterprises · Chemical Supply</div>
+    <h1>Your Chemical Supply<br><em>AI Assistant</em></h1>
+    <p>Get instant quotes, submit inquiries, and connect with our team — 24/7 automated assistance.</p>
+  </div>
+  <div class="chat-wrap">
+    <div class="chat-box">
+      <div class="chat-header">
+        <div class="ai-dot"></div>
+        <div class="chat-header-text">VP AI Assistant</div>
+        <div class="chat-header-sub">Powered by Claude</div>
+      </div>
+      <div class="quick-chips">
+        <div class="chip" onclick="sendQuickMsg('I want to inquire about chemicals')">⚗️ New Inquiry</div>
+        <div class="chip" onclick="sendQuickMsg('What chemicals do you supply?')">📦 Product List</div>
+        <div class="chip" onclick="sendQuickMsg('I need a bulk quote')">💰 Bulk Quote</div>
+        <div class="chip" onclick="sendQuickMsg('What are your delivery options?')">🚚 Delivery Info</div>
+      </div>
+      <div class="chat-messages" id="chatMessages"></div>
+      <div class="chat-input-area">
+        <textarea class="chat-input" id="chatInput" placeholder="Type your message..." rows="1" onkeydown="handleKey(event)" oninput="autoResize(this)"></textarea>
+        <button class="send-btn" onclick="sendMessage()">➤</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== DASHBOARD PAGE ===== -->
+<div id="dashPage" class="page">
+  <!-- LOGIN -->
+  <div id="dashLogin">
+    <div class="dash-login">
+      <h2>Admin Access</h2>
+      <p>Sign in to view your inquiry dashboard</p>
+      <div class="login-card">
+        <div class="error-msg" id="loginError">Incorrect password. Please try again.</div>
+        <div class="form-group">
+          <label>Username</label>
+          <input type="text" id="loginUser" placeholder="admin" />
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="loginPass" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()" />
+        </div>
+        <button class="btn-primary" onclick="doLogin()">Sign In →</button>
+      </div>
+    </div>
+  </div>
+  <!-- DASHBOARD CONTENT -->
+  <div id="dashMain" style="display:none">
+    <div class="dash-content">
+      <div class="dash-topbar">
+        <div>
+          <div class="section-label">Admin Panel</div>
+          <h2>VP Enterprises Dashboard</h2>
+        </div>
+        <button class="logout-btn" onclick="doLogout()">Sign Out</button>
+      </div>
+
+      <!-- Stats -->
+      <div id="waBanner" class="wa-setup-banner" style="display:none">
+        <svg viewBox="0 0 24 24" fill="#25D366" width="22" height="22" style="flex-shrink:0"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+        <span>⚠️ <strong>WhatsApp not set up.</strong> Add your number in Settings to enable instant inquiry alerts and one-click quotation sending.</span>
+        <button class="wa-btn" onclick="showPage('settingsPage', document.querySelectorAll('.nav-tab')[2])">Setup WhatsApp →</button>
+      </div>
+      <div id="waActiveBanner" class="wa-setup-banner" style="display:none">
+        <svg viewBox="0 0 24 24" fill="#25D366" width="20" height="20" style="flex-shrink:0"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+        <span>✅ <strong>WhatsApp Active</strong> · Connected to <span id="waActiveNum" class="wa-number-display"></span></span>
+        <button class="wa-btn" onclick="showPage('settingsPage', document.querySelectorAll('.nav-tab')[2])">⚙ Settings</button>
+      </div>
+      <div class="stats-grid" id="statsGrid"></div>
+
+      <!-- Tabs -->
+      <div class="dash-tabs">
+        <button class="dash-tab active" onclick="showDashTab('inquiries',this)">📋 Inquiries</button>
+        <button class="dash-tab" onclick="showDashTab('customers',this)">👥 Customers</button>
+        <button class="dash-tab" onclick="showDashTab('products',this)">🧪 Products</button>
+        <button class="dash-tab" onclick="showDashTab('followups',this)">🔔 Follow-ups</button>
+      </div>
+
+      <div id="tab-inquiries">
+        <div class="filter-bar">
+          <input type="text" id="inqSearch" placeholder="🔍 Search by name, chemical, company..." oninput="renderInquiries()" />
+          <select id="inqFilter" onchange="renderInquiries()">
+            <option value="">All Status</option>
+            <option value="New">New</option>
+            <option value="Quoted">Quoted</option>
+            <option value="Closed">Closed</option>
+          </select>
+          <button class="export-btn" onclick="exportCSV()">⬇ Export CSV</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th><th>Date</th><th>Name</th><th>Company</th><th>Chemical</th><th>Qty</th><th>Status</th><th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="inqTableBody"></tbody>
+          </table>
+        </div>
+        <div id="inqEmpty" class="empty-state" style="display:none">
+          <div class="icon">📭</div>
+          <p>No inquiries yet. They'll appear here when customers submit requests.</p>
+        </div>
+      </div>
+
+      <div id="tab-customers" style="display:none">
+        <div class="filter-bar">
+          <input type="text" id="custSearch" placeholder="🔍 Search customers..." oninput="renderCustomers()" />
+          <button class="export-btn" onclick="exportCustomersCSV()">⬇ Export CSV</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>#</th><th>Name</th><th>Email</th><th>Phone</th><th>GST No.</th><th>City</th><th>Inquiries</th><th>Actions</th></tr></thead>
+            <tbody id="custTableBody"></tbody>
+          </table>
+        </div>
+        <div id="custEmpty" class="empty-state" style="display:none">
+          <div class="icon">👥</div><p>No customers yet.</p>
+        </div>
+      </div>
+
+      <div id="tab-products" style="display:none">
+        <div class="products-grid" id="productsGrid"></div>
+      </div>
+
+      <div id="tab-followups" style="display:none">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Customer</th><th>Chemical</th><th>Inquiry Date</th><th>Last Quoted</th><th>Reminder</th><th>Actions</th></tr></thead>
+            <tbody id="followupBody"></tbody>
+          </table>
+        </div>
+        <div id="followupEmpty" class="empty-state" style="display:none">
+          <div class="icon">🔔</div><p>No pending follow-ups.</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ===== INQUIRY MODAL ===== -->
+<div class="modal-overlay" id="inqModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="modalTitle">Inquiry Details</h3>
+      <button class="modal-close" onclick="closeModal('inqModal')">✕</button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+    <div class="modal-footer" id="modalFooter"></div>
+  </div>
+</div>
+
+<!-- ===== QUOTATION MODAL ===== -->
+<div class="modal-overlay" id="quoteModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Generate Quotation</h3>
+      <button class="modal-close" onclick="closeModal('quoteModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div id="quoteCustInfo" style="margin-bottom:16px;padding:12px;background:var(--panel2);border-radius:8px;font-size:0.83rem;color:var(--muted);"></div>
+      <div class="form-group">
+        <label>Validity (days)</label>
+        <input type="number" id="quoteValidity" value="7" min="1" />
+      </div>
+      <div class="form-group">
+        <label>Payment Terms</label>
+        <select id="quotePayment">
+          <option>Advance Payment</option>
+          <option>50% Advance, 50% on Delivery</option>
+          <option>Credit – 15 Days</option>
+          <option>Credit – 30 Days</option>
+          <option>Cash on Delivery</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Delivery Timeline</label>
+        <input type="text" id="quoteDelivery" placeholder="e.g. 3-5 business days" />
+      </div>
+      <div style="margin-bottom:8px;"><label class="section-label">Line Items</label></div>
+      <div class="quote-items" id="quoteItems"></div>
+      <button class="add-item-btn" onclick="addQuoteItem()">+ Add Item</button>
+      <div class="quote-total" id="quoteTotal">Total: ₹0.00</div>
+      <div class="form-group" style="margin-top:12px;">
+        <label>Additional Notes</label>
+        <textarea id="quoteNotes" placeholder="Terms, special conditions, etc..."></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-secondary" onclick="closeModal('quoteModal')">Cancel</button>
+      <button class="btn-success" onclick="saveQuotation()">✓ Save & Mark Quoted</button>
+      <button class="wa-btn" onclick="saveQuotation();waSendQuote(quoteIdx)">${waSvg()} Send on WhatsApp</button>
+      <button class="btn-primary" style="padding:9px 18px;" onclick="printQuotation()">🖨 Print Quote</button>
+    </div>
+  </div>
+</div>
+
+<!-- WhatsApp FAB (visible on chat page) -->
+<button class="wa-fab" id="waFab" onclick="openWaChat()" title="Chat on WhatsApp">
+  <svg viewBox="0 0 24 24" fill="white" width="26" height="26"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+</button>
+<div class="wa-fab-label">Chat with VP Enterprises</div>
+
+<!-- ===== SETTINGS PAGE ===== -->
+<div id="settingsPage" class="page">
+  <div style="max-width:700px;margin:0 auto;padding:32px 20px">
+    <div class="section-label">Configuration</div>
+    <h2 style="font-family:'Syne',sans-serif;font-size:1.5rem;font-weight:800;margin-bottom:24px">Settings & WhatsApp Integration</h2>
+
+    <!-- WhatsApp Setup -->
+    <div class="settings-section">
+      <h4>
+        <svg viewBox="0 0 24 24" fill="#25D366" width="18" height="18"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+        WhatsApp Integration
+      </h4>
+      <div class="settings-card">
+        <div class="form-group">
+          <label>Your WhatsApp Business Number <span style="color:var(--muted);font-weight:400">(with country code)</span></label>
+          <div style="display:flex;gap:8px">
+            <input type="tel" id="waNumber" placeholder="e.g. 919876543210" style="flex:1" oninput="saveWaSettings()" />
+            <button class="wa-btn" onclick="testWaNumber()">
+              <svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+              Test
+            </button>
+          </div>
+          <div style="font-size:0.75rem;color:var(--muted);margin-top:6px">Enter without spaces or +. Example for India: <span style="font-family:'DM Mono',monospace;color:var(--accent)">919876543210</span></div>
+        </div>
+
+        <div class="toggle-row">
+          <div>
+            <div class="toggle-label">📩 New Inquiry Alert to You</div>
+            <div class="toggle-sub">Instantly send you a WhatsApp message when a new inquiry arrives</div>
+          </div>
+          <div class="toggle on" id="tog_newInq" onclick="toggleSetting('newInq')"></div>
+        </div>
+        <div class="toggle-row">
+          <div>
+            <div class="toggle-label">📋 Send Inquiry Summary to Customer</div>
+            <div class="toggle-sub">Auto-send customer their inquiry confirmation on WhatsApp</div>
+          </div>
+          <div class="toggle on" id="tog_custConfirm" onclick="toggleSetting('custConfirm')"></div>
+        </div>
+        <div class="toggle-row">
+          <div>
+            <div class="toggle-label">💰 Send Quotation via WhatsApp</div>
+            <div class="toggle-sub">One-click send quotation summary to customer's WhatsApp</div>
+          </div>
+          <div class="toggle on" id="tog_sendQuote" onclick="toggleSetting('sendQuote')"></div>
+        </div>
+        <div class="toggle-row">
+          <div>
+            <div class="toggle-label">🔔 Follow-up Reminder Button</div>
+            <div class="toggle-sub">Show WhatsApp follow-up button on each inquiry</div>
+          </div>
+          <div class="toggle on" id="tog_followup" onclick="toggleSetting('followup')"></div>
+        </div>
+        <div class="toggle-row">
+          <div>
+            <div class="toggle-label">🟢 Floating WhatsApp Chat Button</div>
+            <div class="toggle-sub">Show WhatsApp button on inquiry page for customers</div>
+          </div>
+          <div class="toggle on" id="tog_fab" onclick="toggleSetting('fab')"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Message Templates -->
+    <div class="settings-section">
+      <h4>📝 WhatsApp Message Templates</h4>
+      <div class="settings-card">
+        <div class="form-group">
+          <label>New Inquiry Alert (sent to YOU)</label>
+          <textarea id="tmpl_ownerAlert" rows="5" oninput="saveWaSettings()" style="font-family:'DM Mono',monospace;font-size:0.78rem;line-height:1.6"></textarea>
+          <div style="font-size:0.72rem;color:var(--muted);margin-top:4px">Variables: {name} {company} {phone} {email} {chemical} {quantity} {id}</div>
+        </div>
+        <div class="form-group" style="margin-top:14px">
+          <label>Customer Confirmation (sent to CUSTOMER)</label>
+          <textarea id="tmpl_custConfirm" rows="5" oninput="saveWaSettings()" style="font-family:'DM Mono',monospace;font-size:0.78rem;line-height:1.6"></textarea>
+          <div style="font-size:0.72rem;color:var(--muted);margin-top:4px">Variables: {name} {chemical} {quantity} {id}</div>
+        </div>
+        <div class="form-group" style="margin-top:14px">
+          <label>Quotation Message (sent to CUSTOMER)</label>
+          <textarea id="tmpl_quote" rows="6" oninput="saveWaSettings()" style="font-family:'DM Mono',monospace;font-size:0.78rem;line-height:1.6"></textarea>
+          <div style="font-size:0.72rem;color:var(--muted);margin-top:4px">Variables: {name} {chemical} {quantity} {total} {payment} {delivery} {validity} {id}</div>
+        </div>
+        <div class="form-group" style="margin-top:14px">
+          <label>Follow-up Message</label>
+          <textarea id="tmpl_followup" rows="4" oninput="saveWaSettings()" style="font-family:'DM Mono',monospace;font-size:0.78rem;line-height:1.6"></textarea>
+          <div style="font-size:0.72rem;color:var(--muted);margin-top:4px">Variables: {name} {chemical} {id}</div>
+        </div>
+        <button class="btn-secondary" style="margin-top:8px" onclick="resetTemplates()">↺ Reset to Defaults</button>
+      </div>
+    </div>
+
+    <!-- Business Info -->
+    <div class="settings-section">
+      <h4>🏢 Business Information</h4>
+      <div class="settings-card">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+          <div class="form-group"><label>Business Name</label><input id="biz_name" value="VP Enterprises" oninput="saveWaSettings()" /></div>
+          <div class="form-group"><label>Owner Name</label><input id="biz_owner" placeholder="Your name" oninput="saveWaSettings()" /></div>
+          <div class="form-group"><label>City</label><input id="biz_city" placeholder="Mumbai" oninput="saveWaSettings()" /></div>
+          <div class="form-group"><label>GST No.</label><input id="biz_gst" placeholder="Your GST number" oninput="saveWaSettings()" /></div>
+        </div>
+        <div class="form-group"><label>Business Address</label><input id="biz_address" placeholder="Full address for quotation" oninput="saveWaSettings()" /></div>
+      </div>
+    </div>
+
+    <button class="btn-primary" onclick="saveWaSettings();showToast('Settings saved!','✅')">Save All Settings</button>
+  </div>
+</div>
+
+<!-- ===== TOAST ===== -->
+<div class="toast" id="toast">
+  <span class="toast-icon" id="toastIcon">✓</span>
+  <span id="toastMsg"></span>
+</div>
+
+<script>
+// ===== DATA STORE =====
+let inquiries = JSON.parse(localStorage.getItem('vp_inquiries') || '[]');
+let currentInqIdx = null;
+
+const PRODUCTS = [
+  { name: 'Sulphuric Acid', cas: '7664-93-9', grade: 'Industrial / LR / AR', price: '₹45/L', stock: true },
+  { name: 'Hydrochloric Acid', cas: '7647-01-0', grade: 'Industrial / LR / AR', price: '₹30/L', stock: true },
+  { name: 'Nitric Acid', cas: '7697-37-2', grade: 'Industrial / LR', price: '₹60/L', stock: true },
+  { name: 'Sodium Hydroxide', cas: '1310-73-2', grade: 'Industrial / LR / AR', price: '₹55/kg', stock: true },
+  { name: 'Acetone', cas: '67-64-1', grade: 'Industrial / LR / HPLC', price: '₹80/L', stock: true },
+  { name: 'Methanol', cas: '67-56-1', grade: 'Industrial / LR', price: '₹35/L', stock: true },
+  { name: 'Ethanol', cas: '64-17-5', grade: 'Industrial / LR / AR', price: '₹90/L', stock: true },
+  { name: 'Isopropyl Alcohol', cas: '67-63-0', grade: 'Industrial / LR', price: '₹95/L', stock: true },
+  { name: 'Hydrogen Peroxide', cas: '7722-84-1', grade: 'Industrial / LR', price: '₹40/L', stock: true },
+  { name: 'Ammonia Solution', cas: '1336-21-6', grade: 'Industrial / LR', price: '₹25/L', stock: false },
+  { name: 'Sodium Chloride', cas: '7647-14-5', grade: 'Industrial / LR / AR', price: '₹15/kg', stock: true },
+  { name: 'Calcium Chloride', cas: '10043-52-4', grade: 'Industrial / LR', price: '₹20/kg', stock: true },
+];
+
+// ===== PAGE ROUTING =====
+function showPage(id, el) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  el.classList.add('active');
+  if (id === 'dashPage') refreshDash();
+}
+
+// ===== CHAT ENGINE =====
+const chatFlow = {
+  step: 0,
+  data: {},
+  collecting: false
+};
+const STEPS = [
+  { key: null, prompt: `Hello! 👋 Welcome to **VP Enterprises** — your trusted chemical supply partner.\n\nI'm here to help you with inquiries, pricing, and bulk orders. What would you like to do today?\n\n**1.** Submit a new inquiry\n**2.** Ask about our products\n**3.** Request a bulk quote\n**4.** Delivery & shipping info` },
+];
+const COLLECT_STEPS = [
+  { key: 'name', q: `Great! Let's get your inquiry started. 📋\n\nFirst, please tell me your **full name**.` },
+  { key: 'company', q: `Thanks! What is your **company / business name**? (Type "NA" if individual)` },
+  { key: 'address', q: `Please share your **complete address** (including city, state, PIN code).` },
+  { key: 'phone', q: `What is your **contact number**? (10-digit mobile number)` },
+  { key: 'email', q: `Your **email address** please.` },
+  { key: 'gst', q: `What is your **GST number**? (Type "NA" if not registered)` },
+  { key: 'chemical', q: `Which **chemical(s)** are you interested in? Please mention the name and grade if known (e.g., Sulphuric Acid – Industrial Grade).` },
+  { key: 'quantity', q: `What **quantity** do you require? (e.g., 50 litres, 100 kg, 500 ml — mention the unit)` },
+  { key: 'frequency', q: `Is this a **one-time order** or a **recurring requirement**? (e.g., monthly, quarterly)` },
+  { key: 'usage', q: `Brief **purpose / end-use** of the chemical? (e.g., manufacturing, lab use, cleaning)` },
+  { key: 'urgency', q: `When do you need delivery? Any specific **timeline or urgency**? (e.g., within 3 days, next week)` },
+  { key: 'notes', q: `Any **additional requirements** or special instructions? (Type "None" to skip)` },
+];
+
+let collectIdx = 0;
+
+function addMsg(text, role) {
+  const box = document.getElementById('chatMessages');
+  const msg = document.createElement('div');
+  msg.className = `msg ${role}`;
+  const avatar = document.createElement('div');
+  avatar.className = 'msg-avatar';
+  avatar.textContent = role === 'bot' ? 'AI' : 'You';
+  const bubble = document.createElement('div');
+  bubble.className = 'msg-bubble';
+  bubble.innerHTML = text.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>').replace(/\n/g, '<br>');
+  msg.appendChild(avatar); msg.appendChild(bubble);
+  box.appendChild(msg);
+  box.scrollTop = box.scrollHeight;
+}
+
+function showTyping() {
+  const box = document.getElementById('chatMessages');
+  const msg = document.createElement('div');
+  msg.className = 'msg bot'; msg.id = 'typing';
+  msg.innerHTML = `<div class="msg-avatar">AI</div><div class="msg-bubble"><div class="typing-indicator"><span></span><span></span><span></span></div></div>`;
+  box.appendChild(msg);
+  box.scrollTop = box.scrollHeight;
+}
+function hideTyping() {
+  const t = document.getElementById('typing');
+  if (t) t.remove();
+}
+
+function botReply(text, delay = 800) {
+  showTyping();
+  setTimeout(() => { hideTyping(); addMsg(text, 'bot'); }, delay);
+}
+
+function startCollect() {
+  chatFlow.collecting = true;
+  chatFlow.data = {};
+  collectIdx = 0;
+  botReply(COLLECT_STEPS[0].q, 600);
+}
+
+async function processUserMessage(msg) {
+  if (chatFlow.collecting) {
+    const key = COLLECT_STEPS[collectIdx].key;
+    chatFlow.data[key] = msg;
+    collectIdx++;
+    if (collectIdx < COLLECT_STEPS.length) {
+      botReply(COLLECT_STEPS[collectIdx].q, 700);
+    } else {
+      chatFlow.collecting = false;
+      await submitInquiry();
+    }
+    return;
+  }
+
+  // Use Claude API for general questions
+  const lower = msg.toLowerCase();
+  if (lower.includes('inquir') || lower.includes('order') || lower.includes('buy') || lower.includes('quote') || lower.includes('need') || lower.includes('want') || lower === '1' || lower === '3') {
+    botReply(`Perfect! I'll collect your details for a formal inquiry. This helps our team prepare an accurate quotation for you. 📝\n\nLet's begin!`, 600);
+    setTimeout(() => startCollect(), 1400);
+    return;
+  }
+
+  showTyping();
+  try {
+    const resp = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        system: `You are the AI assistant for VP Enterprises, a chemical wholesaler and retailer based in India. 
+Help customers with product info, pricing queries, delivery info, and general questions.
+Products include acids (Sulphuric, HCl, Nitric, Phosphoric), solvents (Acetone, Methanol, IPA, Ethanol), bases (NaOH, KOH), salts, lab reagents.
+Grades available: Industrial, LR (Lab Reagent), AR (Analytical Reagent), HPLC grade.
+Always be professional, concise, and helpful. Mention GST invoices are provided. MOQ varies per chemical.
+If someone wants to place an order or inquiry, tell them to type "New Inquiry" or click the chip above.
+Keep replies under 4 sentences unless listing products. Use simple formatting.`,
+        messages: [{ role: 'user', content: msg }]
+      })
+    });
+    const data = await resp.json();
+    hideTyping();
+    const reply = data.content?.[0]?.text || "I'm here to help! For a personalized quotation, please start a **New Inquiry**.";
+    addMsg(reply, 'bot');
+  } catch {
+    hideTyping();
+    botReply(`I can help with that! For product availability and pricing, our team responds within 24 hours.\n\nWould you like to **submit an inquiry** for a formal quotation?`);
+  }
+}
+
+async function submitInquiry() {
+  const d = chatFlow.data;
+  const inq = {
+    id: Date.now(),
+    date: new Date().toLocaleDateString('en-IN'),
+    dateISO: new Date().toISOString(),
+    status: 'New',
+    quotation: null,
+    followupDate: null,
+    ...d
+  };
+  inquiries.unshift(inq);
+  saveInquiries();
+  updateBadge();
+
+  // WhatsApp notifications
+  setTimeout(() => {
+    if (waSettings.number && waSettings['tog_newInq'] !== false) waSendOwnerAlert(inq);
+  }, 1500);
+  setTimeout(() => {
+    if (waSettings['tog_custConfirm'] !== false && d.phone) waSendCustConfirm(inq);
+  }, 3000);
+
+  botReply(`✅ **Inquiry Submitted Successfully!**\n\nThank you, **${d.name}**! Your inquiry has been recorded.\n\n📌 **Summary:**\n• Chemical: ${d.chemical}\n• Quantity: ${d.quantity}\n• Delivery: ${d.urgency}\n\nOur team will review and send you a **quotation to ${d.email}** within 24 hours.\n\nInquiry ID: **INQ-${inq.id.toString().slice(-6)}**`, 900);
+}
+
+function sendMessage() {
+  const input = document.getElementById('chatInput');
+  const msg = input.value.trim();
+  if (!msg) return;
+  addMsg(msg, 'user');
+  input.value = '';
+  input.style.height = 'auto';
+  processUserMessage(msg);
+}
+
+function sendQuickMsg(msg) {
+  addMsg(msg, 'user');
+  processUserMessage(msg);
+}
+
+function handleKey(e) {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+}
+function autoResize(el) {
+  el.style.height = 'auto';
+  el.style.height = Math.min(el.scrollHeight, 100) + 'px';
+}
+
+// Init chat
+setTimeout(() => {
+  botReply(`Hello! 👋 Welcome to **VP Enterprises** — your trusted chemical supply partner.\n\nI'm here to help with inquiries, pricing, and bulk orders.\n\nHow can I assist you today? You can use the quick options above or type your query below.`, 500);
+}, 600);
+
+// ===== DASHBOARD =====
+function saveInquiries() {
+  localStorage.setItem('vp_inquiries', JSON.stringify(inquiries));
+}
+function updateBadge() {
+  const newCount = inquiries.filter(i => i.status === 'New').length;
+  document.getElementById('inqBadge').textContent = newCount;
+}
+updateBadge();
+
+function doLogin() {
+  const u = document.getElementById('loginUser').value.trim();
+  const p = document.getElementById('loginPass').value;
+  if ((u === 'admin' || u === '') && p === 'vp2024') {
+    document.getElementById('dashLogin').style.display = 'none';
+    document.getElementById('dashMain').style.display = 'block';
+    refreshDash();
+  } else {
+    document.getElementById('loginError').style.display = 'block';
+  }
+}
+function doLogout() {
+  document.getElementById('dashLogin').style.display = 'block';
+  document.getElementById('dashMain').style.display = 'none';
+  document.getElementById('loginPass').value = '';
+  document.getElementById('loginError').style.display = 'none';
+}
+
+function refreshDash() {
+  renderStats();
+  renderInquiries();
+  renderCustomers();
+  renderProducts();
+  renderFollowups();
+  // WhatsApp banner
+  const num = waSettings.number;
+  document.getElementById('waBanner').style.display = num ? 'none' : 'flex';
+  document.getElementById('waActiveBanner').style.display = num ? 'flex' : 'none';
+  if (num) {
+    const display = '+' + num.slice(0,2) + ' ' + num.slice(2,7) + 'XXXXX';
+    document.getElementById('waActiveNum').textContent = display;
+  }
+  updateFab();
+}
+
+function renderStats() {
+  const total = inquiries.length;
+  const newC = inquiries.filter(i => i.status === 'New').length;
+  const quoted = inquiries.filter(i => i.status === 'Quoted').length;
+  const closed = inquiries.filter(i => i.status === 'Closed').length;
+  const unique = [...new Set(inquiries.map(i => i.email?.toLowerCase()))].length;
+  document.getElementById('statsGrid').innerHTML = `
+    <div class="stat-card"><div class="stat-label">Total Inquiries</div><div class="stat-value">${total}</div><div class="stat-sub">All time</div></div>
+    <div class="stat-card"><div class="stat-label">New / Pending</div><div class="stat-value" style="color:var(--gold)">${newC}</div><div class="stat-sub">Awaiting response</div></div>
+    <div class="stat-card"><div class="stat-label">Quoted</div><div class="stat-value" style="color:var(--accent)">${quoted}</div><div class="stat-sub">Quote sent</div></div>
+    <div class="stat-card"><div class="stat-label">Closed</div><div class="stat-value" style="color:var(--green)">${closed}</div><div class="stat-sub">Completed</div></div>
+    <div class="stat-card"><div class="stat-label">Unique Customers</div><div class="stat-value" style="color:#a855f7">${unique}</div><div class="stat-sub">By email</div></div>
+  `;
+}
+
+function renderInquiries() {
+  const search = document.getElementById('inqSearch').value.toLowerCase();
+  const filter = document.getElementById('inqFilter').value;
+  let list = inquiries;
+  if (filter) list = list.filter(i => i.status === filter);
+  if (search) list = list.filter(i =>
+    (i.name||'').toLowerCase().includes(search) ||
+    (i.chemical||'').toLowerCase().includes(search) ||
+    (i.company||'').toLowerCase().includes(search) ||
+    (i.email||'').toLowerCase().includes(search)
+  );
+  const tbody = document.getElementById('inqTableBody');
+  if (!list.length) {
+    tbody.innerHTML = '';
+    document.getElementById('inqEmpty').style.display = 'block';
+    return;
+  }
+  document.getElementById('inqEmpty').style.display = 'none';
+  tbody.innerHTML = list.map((inq, i) => `
+    <tr>
+      <td style="color:var(--muted);font-family:'DM Mono',monospace;font-size:0.75rem">INQ-${inq.id.toString().slice(-6)}</td>
+      <td style="white-space:nowrap;color:var(--muted);font-size:0.8rem">${inq.date}</td>
+      <td><strong>${inq.name||'-'}</strong><br><span style="font-size:0.76rem;color:var(--muted)">${inq.company||''}</span></td>
+      <td style="font-size:0.82rem;color:var(--muted)">${inq.company||'-'}</td>
+      <td>${inq.chemical||'-'}</td>
+      <td style="font-family:'DM Mono',monospace;font-size:0.82rem">${inq.quantity||'-'}</td>
+      <td><span class="badge badge-${(inq.status||'New').toLowerCase()}">${inq.status||'New'}</span></td>
+      <td>
+        <button class="action-btn" onclick="viewInquiry(${inquiries.indexOf(inq)})">View</button>
+        <button class="action-btn" onclick="openQuoteModal(${inquiries.indexOf(inq)})">Quote</button>
+        <button class="action-btn" style="color:#25D366;border-color:rgba(37,211,102,0.3)" onclick="waSendFollowup(${inquiries.indexOf(inq)})" title="WhatsApp Follow-up">${waSvg()} WA</button>
+        <button class="action-btn del" onclick="deleteInquiry(${inquiries.indexOf(inq)})">Del</button>
+      </td>
+    </tr>
+  `).join('');
+}
+
+function renderCustomers() {
+  const search = (document.getElementById('custSearch')?.value || '').toLowerCase();
+  const seen = {};
+  const custs = [];
+  inquiries.forEach((inq, idx) => {
+    const key = (inq.email||'').toLowerCase();
+    if (!seen[key]) {
+      seen[key] = { ...inq, count: 1, indices: [idx] };
+      custs.push(seen[key]);
+    } else { seen[key].count++; seen[key].indices.push(idx); }
+  });
+  let list = custs;
+  if (search) list = list.filter(c =>
+    (c.name||'').toLowerCase().includes(search) ||
+    (c.email||'').toLowerCase().includes(search) ||
+    (c.phone||'').toLowerCase().includes(search)
+  );
+  const tbody = document.getElementById('custTableBody');
+  if (!list.length) { tbody.innerHTML=''; document.getElementById('custEmpty').style.display='block'; return; }
+  document.getElementById('custEmpty').style.display='none';
+  tbody.innerHTML = list.map((c,i) => `
+    <tr>
+      <td style="color:var(--muted);font-size:0.78rem">${i+1}</td>
+      <td><strong>${c.name||'-'}</strong></td>
+      <td style="font-size:0.82rem">${c.email||'-'}</td>
+      <td style="font-family:'DM Mono',monospace;font-size:0.82rem">${c.phone||'-'}</td>
+      <td style="font-family:'DM Mono',monospace;font-size:0.78rem">${c.gst||'-'}</td>
+      <td style="font-size:0.82rem;color:var(--muted)">${(c.address||'-').split(',').slice(-2).join(',').trim()}</td>
+      <td><span class="badge badge-new">${c.count}</span></td>
+      <td><button class="action-btn" onclick="viewCustomerInqs(${JSON.stringify(c.indices).replace(/"/g,'&quot;')})">History</button></td>
+    </tr>
+  `).join('');
+}
+
+function renderProducts() {
+  document.getElementById('productsGrid').innerHTML = PRODUCTS.map(p => `
+    <div class="product-card">
+      <div class="product-name">${p.name}</div>
+      <div class="product-cas">CAS: ${p.cas}</div>
+      <div style="font-size:0.78rem;color:var(--muted);margin-bottom:8px">Grade: ${p.grade}</div>
+      <div class="product-price">${p.price}</div>
+      <div class="product-stock ${p.stock?'in-stock':''}">${p.stock?'● In Stock':'○ On Request'}</div>
+    </div>
+  `).join('');
+}
+
+function renderFollowups() {
+  const quoted = inquiries.filter(i => i.status === 'Quoted');
+  if (!quoted.length) { document.getElementById('followupEmpty').style.display='block'; document.getElementById('followupBody').innerHTML=''; return; }
+  document.getElementById('followupEmpty').style.display='none';
+  document.getElementById('followupBody').innerHTML = quoted.map(inq => `
+    <tr>
+      <td><strong>${inq.name}</strong><br><span style="font-size:0.76rem;color:var(--muted)">${inq.email}</span></td>
+      <td>${inq.chemical}</td>
+      <td style="color:var(--muted);font-size:0.82rem">${inq.date}</td>
+      <td style="color:var(--muted);font-size:0.82rem">${inq.quotedDate||'-'}</td>
+      <td><input type="date" style="background:var(--panel2);border:1px solid var(--border);border-radius:6px;padding:4px 8px;color:var(--text);font-size:0.8rem;outline:none" value="${inq.followupDate||''}" onchange="setFollowup(${inquiries.indexOf(inq)},this.value)" /></td>
+      <td>
+        <button class="action-btn" onclick="waSendFollowup(${inquiries.indexOf(inq)})" style="color:#25D366;border-color:rgba(37,211,102,0.3)">${waSvg()} Follow-up</button>
+        <button class="action-btn" onclick="markClosed(${inquiries.indexOf(inq)})">✓ Close</button>
+      </td>
+    </tr>
+  `).join('');
+}
+
+function showDashTab(tab, el) {
+  ['inquiries','customers','products','followups'].forEach(t => {
+    document.getElementById(`tab-${t}`).style.display = t===tab?'block':'none';
+  });
+  document.querySelectorAll('.dash-tab').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+}
+
+// ===== INQUIRY DETAIL =====
+function viewInquiry(idx) {
+  const inq = inquiries[idx];
+  currentInqIdx = idx;
+  document.getElementById('modalTitle').textContent = `Inquiry – ${inq.name}`;
+  document.getElementById('modalBody').innerHTML = `
+    <div class="detail-row">
+      <div class="detail-item"><label>Full Name</label><span>${inq.name||'-'}</span></div>
+      <div class="detail-item"><label>Company</label><span>${inq.company||'-'}</span></div>
+    </div>
+    <div class="detail-row">
+      <div class="detail-item"><label>Phone</label><span>${inq.phone||'-'}</span></div>
+      <div class="detail-item"><label>Email</label><span>${inq.email||'-'}</span></div>
+    </div>
+    <div class="detail-row">
+      <div class="detail-item" style="flex:100%"><label>Address</label><span>${inq.address||'-'}</span></div>
+    </div>
+    <div class="detail-row">
+      <div class="detail-item"><label>GST Number</label><span style="font-family:'DM Mono',monospace">${inq.gst||'-'}</span></div>
+      <div class="detail-item"><label>Status</label><span><span class="badge badge-${(inq.status||'new').toLowerCase()}">${inq.status}</span></span></div>
+    </div>
+    <div style="margin:14px 0;border-top:1px solid var(--border);padding-top:14px">
+      <div class="detail-row">
+        <div class="detail-item"><label>Chemical Required</label><span>${inq.chemical||'-'}</span></div>
+        <div class="detail-item"><label>Quantity</label><span>${inq.quantity||'-'}</span></div>
+      </div>
+      <div class="detail-row">
+        <div class="detail-item"><label>Order Frequency</label><span>${inq.frequency||'-'}</span></div>
+        <div class="detail-item"><label>Urgency / Timeline</label><span>${inq.urgency||'-'}</span></div>
+      </div>
+      <div class="detail-row">
+        <div class="detail-item"><label>End Use / Purpose</label><span>${inq.usage||'-'}</span></div>
+      </div>
+      <div class="detail-row">
+        <div class="detail-item" style="flex:100%"><label>Additional Notes</label><span>${inq.notes||'-'}</span></div>
+      </div>
+    </div>
+    ${inq.quotation ? `<div style="margin-top:12px;padding:12px;background:rgba(0,224,158,0.07);border:1px solid rgba(0,224,158,0.2);border-radius:8px">
+      <div style="font-size:0.78rem;color:var(--green);font-family:'DM Mono',monospace;margin-bottom:6px">QUOTATION SENT</div>
+      <div style="font-size:0.82rem;color:var(--muted)">Total: <strong style="color:var(--text)">₹${inq.quotation.total}</strong> · Payment: ${inq.quotation.payment} · Delivery: ${inq.quotation.delivery}</div>
+      <button class="wa-btn" style="margin-top:8px;font-size:0.78rem" onclick="waSendQuote(${idx})">${waSvg()} Resend Quotation on WhatsApp</button>
+    </div>` : ''}
+  `;
+  document.getElementById('modalFooter').innerHTML = `
+    <button class="btn-secondary" onclick="closeModal('inqModal')">Close</button>
+    <button class="wa-btn" onclick="waSendFollowup(${idx})">${waSvg()} WhatsApp</button>
+    <button class="btn-primary" style="padding:9px 18px" onclick="closeModal('inqModal');openQuoteModal(${idx})">Generate Quote</button>
+    ${inq.status !== 'Closed' ? `<button class="btn-success" onclick="markClosed(${idx});closeModal('inqModal')">✓ Mark Closed</button>` : ''}
+  `;
+  document.getElementById('inqModal').classList.add('open');
+}
+
+function viewCustomerInqs(indices) {
+  const list = indices.map(i => inquiries[i]);
+  document.getElementById('modalTitle').textContent = `Customer History – ${list[0]?.name}`;
+  document.getElementById('modalBody').innerHTML = `
+    <p style="color:var(--muted);font-size:0.83rem;margin-bottom:14px">${list.length} inquiry/inquiries on record.</p>
+    ${list.map(inq => `<div style="padding:10px 12px;background:var(--panel2);border-radius:8px;margin-bottom:8px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+        <strong style="font-size:0.88rem">${inq.chemical}</strong>
+        <span class="badge badge-${(inq.status||'new').toLowerCase()}">${inq.status}</span>
+      </div>
+      <div style="font-size:0.78rem;color:var(--muted)">Qty: ${inq.quantity} · ${inq.date}</div>
+    </div>`).join('')}
+  `;
+  document.getElementById('modalFooter').innerHTML = `<button class="btn-secondary" onclick="closeModal('inqModal')">Close</button>`;
+  document.getElementById('inqModal').classList.add('open');
+}
+
+function deleteInquiry(idx) {
+  if (!confirm('Delete this inquiry?')) return;
+  inquiries.splice(idx, 1);
+  saveInquiries(); updateBadge(); refreshDash();
+  showToast('Inquiry deleted', '🗑');
+}
+function markClosed(idx) {
+  inquiries[idx].status = 'Closed';
+  saveInquiries(); updateBadge(); refreshDash();
+  showToast('Marked as Closed ✓', '✅');
+}
+function setFollowup(idx, date) {
+  inquiries[idx].followupDate = date;
+  saveInquiries();
+  showToast('Follow-up date set', '🔔');
+}
+
+// ===== QUOTATION =====
+let quoteIdx = null;
+let quoteItemsData = [];
+
+function openQuoteModal(idx) {
+  quoteIdx = idx;
+  const inq = inquiries[idx];
+  quoteItemsData = [{ name: inq.chemical || '', qty: inq.quantity || '', unit: 'kg', rate: '', gst: '18' }];
+  document.getElementById('quoteCustInfo').innerHTML = `<strong>${inq.name}</strong> · ${inq.company||''} · ${inq.email}<br><span>Chemical: ${inq.chemical} | Qty: ${inq.quantity}</span>`;
+  document.getElementById('quoteDelivery').value = inq.urgency || '';
+  renderQuoteItems();
+  document.getElementById('quoteModal').classList.add('open');
+}
+
+function renderQuoteItems() {
+  document.getElementById('quoteItems').innerHTML = quoteItemsData.map((item, i) => `
+    <div class="quote-item">
+      <input placeholder="Chemical name" value="${item.name}" oninput="quoteItemsData[${i}].name=this.value" />
+      <input placeholder="Qty" value="${item.qty}" style="width:90px" oninput="quoteItemsData[${i}].qty=this.value" />
+      <input placeholder="Rate (₹)" value="${item.rate}" style="width:90px" type="number" oninput="quoteItemsData[${i}].rate=this.value;calcTotal()" />
+      <input placeholder="GST%" value="${item.gst}" style="width:60px" type="number" oninput="quoteItemsData[${i}].gst=this.value;calcTotal()" />
+      <button class="remove-item" onclick="removeQuoteItem(${i})">✕</button>
+    </div>
+  `).join('');
+  calcTotal();
+}
+
+function addQuoteItem() {
+  quoteItemsData.push({ name: '', qty: '', unit: 'kg', rate: '', gst: '18' });
+  renderQuoteItems();
+}
+function removeQuoteItem(i) {
+  quoteItemsData.splice(i, 1);
+  renderQuoteItems();
+}
+function calcTotal() {
+  let total = 0;
+  quoteItemsData.forEach(item => {
+    const q = parseFloat(item.qty) || 0;
+    const r = parseFloat(item.rate) || 0;
+    const g = parseFloat(item.gst) || 0;
+    const base = q * r;
+    total += base + (base * g / 100);
+  });
+  document.getElementById('quoteTotal').textContent = `Total (incl. GST): ₹${total.toFixed(2)}`;
+  return total;
+}
+
+function saveQuotation() {
+  const total = calcTotal();
+  inquiries[quoteIdx].status = 'Quoted';
+  inquiries[quoteIdx].quotedDate = new Date().toLocaleDateString('en-IN');
+  inquiries[quoteIdx].quotation = {
+    items: [...quoteItemsData],
+    total: total.toFixed(2),
+    validity: document.getElementById('quoteValidity').value,
+    payment: document.getElementById('quotePayment').value,
+    delivery: document.getElementById('quoteDelivery').value,
+    notes: document.getElementById('quoteNotes').value,
+    date: new Date().toLocaleDateString('en-IN')
+  };
+  saveInquiries(); updateBadge(); refreshDash();
+  closeModal('quoteModal');
+  showToast('Quotation saved! Status → Quoted', '📄');
+}
+
+function printQuotation() {
+  const inq = inquiries[quoteIdx];
+  const total = calcTotal();
+  const validity = document.getElementById('quoteValidity').value;
+  const payment = document.getElementById('quotePayment').value;
+  const delivery = document.getElementById('quoteDelivery').value;
+  const notes = document.getElementById('quoteNotes').value;
+  const itemRows = quoteItemsData.map((it, i) => {
+    const base = (parseFloat(it.qty)||0) * (parseFloat(it.rate)||0);
+    const gstAmt = base * (parseFloat(it.gst)||0) / 100;
+    return `<tr><td>${i+1}</td><td>${it.name}</td><td>${it.qty}</td><td>₹${parseFloat(it.rate||0).toFixed(2)}</td><td>${it.gst}%</td><td>₹${(base+gstAmt).toFixed(2)}</td></tr>`;
+  }).join('');
+  const w = window.open('','_blank');
+  w.document.write(`<!DOCTYPE html><html><head><title>Quotation – VP Enterprises</title>
+  <style>body{font-family:Arial,sans-serif;margin:40px;color:#111;font-size:13px}
+  h1{color:#0077cc;font-size:22px;margin-bottom:4px}.sub{color:#666;font-size:12px}
+  table{width:100%;border-collapse:collapse;margin:16px 0}th,td{padding:8px 10px;border:1px solid #ddd;text-align:left}
+  th{background:#f0f7ff;color:#0077cc}.total-row{font-weight:700;background:#f0f7ff}
+  .header{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #0077cc;padding-bottom:12px;margin-bottom:20px}
+  .footer{margin-top:32px;font-size:11px;color:#888;border-top:1px solid #eee;padding-top:12px}
+  .info-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px 24px;margin-bottom:16px;font-size:12px}
+  .info-grid dt{color:#888;font-size:11px}
+  </style></head><body>
+  <div class="header"><div><h1>VP Enterprises</h1><div class="sub">Chemical Wholesale & Retail Supplier</div></div>
+  <div style="text-align:right"><strong>QUOTATION</strong><br><div class="sub">Date: ${new Date().toLocaleDateString('en-IN')}<br>Ref: QT-${inq.id.toString().slice(-6)}</div></div></div>
+  <div class="info-grid">
+    <div><dt>Customer Name</dt><dd>${inq.name}</dd></div>
+    <div><dt>Company</dt><dd>${inq.company||'-'}</dd></div>
+    <div><dt>Email</dt><dd>${inq.email}</dd></div>
+    <div><dt>Phone</dt><dd>${inq.phone}</dd></div>
+    <div><dt>Address</dt><dd>${inq.address}</dd></div>
+    <div><dt>GST No.</dt><dd>${inq.gst||'-'}</dd></div>
+  </div>
+  <table><thead><tr><th>#</th><th>Description</th><th>Quantity</th><th>Unit Rate</th><th>GST</th><th>Amount</th></tr></thead>
+  <tbody>${itemRows}<tr class="total-row"><td colspan="5" style="text-align:right">TOTAL (incl. GST)</td><td>₹${total.toFixed(2)}</td></tr></tbody></table>
+  <div class="info-grid">
+    <div><dt>Payment Terms</dt><dd>${payment}</dd></div>
+    <div><dt>Delivery</dt><dd>${delivery}</dd></div>
+    <div><dt>Validity</dt><dd>${validity} days from date</dd></div>
+  </div>
+  ${notes?`<p><strong>Notes:</strong> ${notes}</p>`:''}
+  <div class="footer">This is a computer-generated quotation. Prices subject to change. GST invoice will be provided at time of delivery.<br>VP Enterprises | Chemical Wholesale & Retail</div>
+  </body></html>`);
+  w.document.close(); w.print();
+}
+
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+// ===== EXPORT =====
+function exportCSV() {
+  const headers = ['ID','Date','Name','Company','Phone','Email','GST','Address','Chemical','Quantity','Frequency','Usage','Urgency','Notes','Status'];
+  const rows = inquiries.map(i => [
+    `INQ-${i.id.toString().slice(-6)}`, i.date, i.name, i.company, i.phone, i.email, i.gst, i.address,
+    i.chemical, i.quantity, i.frequency, i.usage, i.urgency, i.notes, i.status
+  ].map(v => `"${(v||'').replace(/"/g,'""')}"`));
+  const csv = [headers, ...rows].map(r => r.join(',')).join('\n');
+  downloadFile(csv, 'vp_inquiries.csv', 'text/csv');
+  showToast('CSV exported!', '⬇');
+}
+function exportCustomersCSV() {
+  const seen = {};
+  inquiries.forEach(i => { if (!seen[i.email]) seen[i.email] = i; });
+  const headers = ['Name','Company','Email','Phone','GST','Address'];
+  const rows = Object.values(seen).map(i => [i.name,i.company,i.email,i.phone,i.gst,i.address].map(v => `"${(v||'').replace(/"/g,'""')}"`));
+  const csv = [headers, ...rows].map(r => r.join(',')).join('\n');
+  downloadFile(csv, 'vp_customers.csv', 'text/csv');
+  showToast('Customers exported!', '⬇');
+}
+function downloadFile(content, filename, type) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([content], { type }));
+  a.download = filename; a.click();
+}
+
+// ===== TOAST =====
+function showToast(msg, icon = '✓') {
+  const t = document.getElementById('toast');
+  document.getElementById('toastMsg').textContent = msg;
+  document.getElementById('toastIcon').textContent = icon;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+// ===== WHATSAPP INTEGRATION =====
+const DEFAULT_TEMPLATES = {
+  ownerAlert: `🔔 *New Inquiry – VP Enterprises*\n\n*Customer:* {name}\n*Company:* {company}\n*Phone:* {phone}\n*Email:* {email}\n\n*Chemical:* {chemical}\n*Quantity:* {quantity}\n\n*Inquiry ID:* INQ-{id}\n\n_Respond quickly to close the deal!_ 💼`,
+  custConfirm: `✅ *Inquiry Received!*\n\nDear {name},\n\nThank you for contacting *VP Enterprises*.\n\nYour inquiry for *{chemical}* ({quantity}) has been received.\n\n*Ref:* INQ-{id}\n\nOur team will send you a quotation within 24 hours.\n\nFor urgent queries, reply to this message. 🙏`,
+  quote: `📄 *Quotation from VP Enterprises*\n\nDear {name},\n\nPlease find your quotation below:\n\n*Chemical:* {chemical}\n*Quantity:* {quantity}\n*Total Amount:* ₹{total} (incl. GST)\n\n*Payment Terms:* {payment}\n*Delivery:* {delivery}\n*Valid for:* {validity} days\n\n*Ref:* QT-{id}\n\nTo confirm this order, please reply *CONFIRM* or call us.\n\nThank you for choosing VP Enterprises! 🙏`,
+  followup: `👋 *Follow-up – VP Enterprises*\n\nDear {name},\n\nWe sent you a quotation for *{chemical}* (Ref: INQ-{id}).\n\nWe wanted to check if you have any questions or would like to proceed with the order.\n\nLooking forward to your response! 😊`
+};
+
+let waSettings = JSON.parse(localStorage.getItem('vp_wa_settings') || '{}');
+
+function initWaSettings() {
+  const s = waSettings;
+  document.getElementById('waNumber').value = s.number || '';
+  document.getElementById('tmpl_ownerAlert').value = s.tmpl_ownerAlert || DEFAULT_TEMPLATES.ownerAlert;
+  document.getElementById('tmpl_custConfirm').value = s.tmpl_custConfirm || DEFAULT_TEMPLATES.custConfirm;
+  document.getElementById('tmpl_quote').value = s.tmpl_quote || DEFAULT_TEMPLATES.quote;
+  document.getElementById('tmpl_followup').value = s.tmpl_followup || DEFAULT_TEMPLATES.followup;
+  document.getElementById('biz_name').value = s.biz_name || 'VP Enterprises';
+  document.getElementById('biz_owner').value = s.biz_owner || '';
+  document.getElementById('biz_city').value = s.biz_city || '';
+  document.getElementById('biz_gst').value = s.biz_gst || '';
+  document.getElementById('biz_address').value = s.biz_address || '';
+  ['newInq','custConfirm','sendQuote','followup','fab'].forEach(k => {
+    const val = s['tog_'+k] !== undefined ? s['tog_'+k] : true;
+    const el = document.getElementById('tog_'+k);
+    if (el) { el.classList.toggle('on', val); }
+  });
+  updateFab();
+}
+
+function saveWaSettings() {
+  waSettings.number = document.getElementById('waNumber')?.value.replace(/\D/g,'') || waSettings.number;
+  waSettings.tmpl_ownerAlert = document.getElementById('tmpl_ownerAlert')?.value;
+  waSettings.tmpl_custConfirm = document.getElementById('tmpl_custConfirm')?.value;
+  waSettings.tmpl_quote = document.getElementById('tmpl_quote')?.value;
+  waSettings.tmpl_followup = document.getElementById('tmpl_followup')?.value;
+  waSettings.biz_name = document.getElementById('biz_name')?.value;
+  waSettings.biz_owner = document.getElementById('biz_owner')?.value;
+  waSettings.biz_city = document.getElementById('biz_city')?.value;
+  waSettings.biz_gst = document.getElementById('biz_gst')?.value;
+  waSettings.biz_address = document.getElementById('biz_address')?.value;
+  localStorage.setItem('vp_wa_settings', JSON.stringify(waSettings));
+  updateFab();
+}
+
+function toggleSetting(key) {
+  const el = document.getElementById('tog_'+key);
+  const cur = el.classList.contains('on');
+  el.classList.toggle('on', !cur);
+  waSettings['tog_'+key] = !cur;
+  saveWaSettings();
+  if (key === 'fab') updateFab();
+}
+
+function updateFab() {
+  const fab = document.getElementById('waFab');
+  const label = fab?.nextElementSibling;
+  const show = waSettings['tog_fab'] !== false && waSettings.number;
+  if (fab) fab.style.display = show ? 'flex' : 'none';
+  if (label) label.style.display = show ? 'block' : 'none';
+}
+
+function resetTemplates() {
+  document.getElementById('tmpl_ownerAlert').value = DEFAULT_TEMPLATES.ownerAlert;
+  document.getElementById('tmpl_custConfirm').value = DEFAULT_TEMPLATES.custConfirm;
+  document.getElementById('tmpl_quote').value = DEFAULT_TEMPLATES.quote;
+  document.getElementById('tmpl_followup').value = DEFAULT_TEMPLATES.followup;
+  saveWaSettings();
+  showToast('Templates reset to defaults', '↺');
+}
+
+function fillTemplate(tmpl, vars) {
+  return tmpl.replace(/\{(\w+)\}/g, (_, k) => vars[k] || '');
+}
+
+function openWa(number, message) {
+  const url = `https://wa.me/${number.replace(/\D/g,'')}?text=${encodeURIComponent(message)}`;
+  window.open(url, '_blank');
+}
+
+// FAB: customer taps to open WhatsApp chat with VP
+function openWaChat() {
+  const num = waSettings.number;
+  if (!num) { showToast('WhatsApp number not configured in Settings', '⚠️'); return; }
+  const msg = `Hello VP Enterprises! I'd like to inquire about your chemical products.`;
+  openWa(num, msg);
+}
+
+function testWaNumber() {
+  const num = document.getElementById('waNumber').value.replace(/\D/g,'');
+  if (!num) { showToast('Please enter a WhatsApp number first', '⚠️'); return; }
+  openWa(num, `Hello! This is a test message from your VP Enterprises dashboard. ✅`);
+}
+
+// Send new inquiry alert to OWNER
+function waSendOwnerAlert(inq) {
+  if (waSettings['tog_newInq'] === false) return;
+  const num = waSettings.number;
+  if (!num) return;
+  const tmpl = waSettings.tmpl_ownerAlert || DEFAULT_TEMPLATES.ownerAlert;
+  const msg = fillTemplate(tmpl, {
+    name: inq.name, company: inq.company||'N/A', phone: inq.phone,
+    email: inq.email, chemical: inq.chemical, quantity: inq.quantity,
+    id: inq.id.toString().slice(-6)
+  });
+  openWa(num, msg);
+}
+
+// Send confirmation to CUSTOMER
+function waSendCustConfirm(inq) {
+  if (waSettings['tog_custConfirm'] === false) return;
+  const phone = inq.phone?.replace(/\D/g,'');
+  if (!phone) return;
+  const tmpl = waSettings.tmpl_custConfirm || DEFAULT_TEMPLATES.custConfirm;
+  const msg = fillTemplate(tmpl, {
+    name: inq.name, chemical: inq.chemical, quantity: inq.quantity,
+    id: inq.id.toString().slice(-6)
+  });
+  openWa(phone, msg);
+}
+
+// Send quotation to customer via WhatsApp
+function waSendQuote(idx) {
+  const inq = inquiries[idx];
+  if (!inq.quotation) { showToast('Generate a quotation first', '⚠️'); return; }
+  const phone = inq.phone?.replace(/\D/g,'');
+  if (!phone) { showToast('Customer phone number not found', '⚠️'); return; }
+  const q = inq.quotation;
+  const tmpl = waSettings.tmpl_quote || DEFAULT_TEMPLATES.quote;
+  const msg = fillTemplate(tmpl, {
+    name: inq.name, chemical: inq.chemical, quantity: inq.quantity,
+    total: q.total, payment: q.payment, delivery: q.delivery,
+    validity: q.validity, id: inq.id.toString().slice(-6)
+  });
+  openWa(phone, msg);
+  showToast('Opening WhatsApp to send quotation...', '📲');
+}
+
+// Follow-up message
+function waSendFollowup(idx) {
+  const inq = inquiries[idx];
+  const phone = inq.phone?.replace(/\D/g,'');
+  if (!phone) { showToast('Customer phone number not found', '⚠️'); return; }
+  const tmpl = waSettings.tmpl_followup || DEFAULT_TEMPLATES.followup;
+  const msg = fillTemplate(tmpl, {
+    name: inq.name, chemical: inq.chemical, id: inq.id.toString().slice(-6)
+  });
+  openWa(phone, msg);
+  showToast('Opening WhatsApp follow-up...', '📲');
+}
+
+// WhatsApp SVG icon helper
+function waSvg() {
+  return `<svg viewBox="0 0 24 24" fill="currentColor" width="13" height="13" style="vertical-align:middle"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>`;
+}
+
+// Init on load
+initWaSettings();
+
+// Click outside modal to close
+document.querySelectorAll('.modal-overlay').forEach(overlay => {
+  overlay.addEventListener('click', e => { if (e.target === overlay) overlay.classList.remove('open'); });
+});
+
+</script>
+</body>
+</html>
